@@ -48,6 +48,44 @@
                     <a href="{{ project.github_url }}" target="_blank">Репозиторий на GitHub</a>
                 </p>
                 {% endif %}
+
+                                <!-- Блок навыков -->
+                <div class="skills-section" style="margin-top: 20px;">
+                    <h3 style="font-size: 16px; margin-bottom: 10px;">Необходимые навыки</h3>
+                    
+                    <div id="skills-container" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                        {% for skill in project.skills.all %}
+                        <span class="skill-chip" data-id="{{ skill.id }}" style="display: inline-flex; align-items: center; background: #f0f0f0; padding: 5px 12px; border-radius: 15px; font-size: 14px;">
+                            {{ skill.name }} 
+                            {% if request.user == project.owner %}
+                            <!-- Форма для удаления навыка -->
+                            <form method="post" action="{% url 'projects:remove_project_skill' project.id skill.id %}" style="display:inline; margin:0;">
+                                {% csrf_token %}
+                                <button type="submit" style="background: none; border: none; color: #999; font-size: 18px; cursor: pointer; margin-left: 8px; line-height: 1;">×</button>
+                            </form>
+                            {% endif %}
+                        </span>
+                        {% endfor %}
+
+                        {% if request.user == project.owner %}
+                        <!-- Форма для добавления навыка -->
+                        <form method="post" style="display: flex; align-items: center; gap: 5px; margin: 0;" id="add-skill-form">
+                            {% csrf_token %}
+                            <input type="text" name="skill_name" placeholder="Навык..." required 
+                                   style="padding: 6px 12px; border-radius: 15px; border: 1px solid #ccc; font-size: 14px; width: 150px;"
+                                   id="skill-input-field">
+                            <button type="submit" name="add_skill" style="padding: 6px 12px; border-radius: 15px; background: #000; color: #fff; border: none; cursor: pointer; font-size: 14px;">
+                                + Добавить
+                            </button>
+                        </form>
+                        {% else %}
+                            {% if not project.skills.all %}
+                                <span class="skill-empty" style="color: #777; font-size: 14px;">Навыки не указаны</span>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                </div>
+
         </div>
         <div class="project-actions">
             <a href="#"
@@ -110,5 +148,7 @@
         </div>
     </div>
 </div>
+<!-- Подключаем родной скрипт для работы с навыками -->
+<script src="{% static 'js/skills.js' %}"></script>
 {% endblock %}
 {% endwith %}
