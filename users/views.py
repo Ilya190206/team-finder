@@ -21,7 +21,7 @@ def register(request):
         form = RegisterForm()
     return render(request, 'users/register.html', {'form': form})
 
-from django.contrib.auth import authenticate # добавь в импорты наверху, если нет
+from django.contrib.auth import authenticate 
 
 def user_login(request):
     if request.method == 'POST':
@@ -51,15 +51,15 @@ def users_list(request):
     if active_skill:
         participants = participants.filter(skills__name=active_skill)
 
-    # Добавляем пагинацию по 12 пользователей, как в ТЗ
+    
     from django.core.paginator import Paginator
     paginator = Paginator(participants, 12)
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
 
     context = {
-        'participants': participants, # оставим на всякий случай
-        'page_obj': page_obj,         # ВОТ ЭТОГО НЕ ХВАТАЛО
+        'participants': participants, 
+        'page_obj': page_obj,         
         'all_skills': all_skills,
         'active_skill': active_skill,
     }
@@ -86,13 +86,13 @@ def change_password(request):
         form = CustomPasswordChangeForm(request.user, request.POST)
         if form.is_valid():
             user = form.save()
-            update_session_auth_hash(request, user) # Чтобы не разлогинило
+            update_session_auth_hash(request, user) 
             return redirect('users:user_detail', pk=request.user.pk)
     else:
         form = CustomPasswordChangeForm(request.user)
     return render(request, 'users/change_password.html', {'form': form})
 
-# --- AJAX для навыков (Вариант 2) ---
+
 
 def skills_search(request):
     q = request.GET.get('q', '')

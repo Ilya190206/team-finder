@@ -15,6 +15,11 @@ class RegisterForm(forms.ModelForm):
             'surname': forms.TextInput(attrs={'class': 'form-control'}),
             'email': forms.EmailInput(attrs={'class': 'form-control'}),
         }
+        labels = {
+            'name': 'Имя',
+            'surname': 'Фамилия',
+            'email': 'Email',
+        }
 
     def save(self, commit=True):
         user = super().save(commit=False)
@@ -45,18 +50,26 @@ class EditProfileForm(forms.ModelForm):
             'github_url': forms.URLInput(attrs={'class': 'form-control'}),
             'avatar': forms.FileInput(attrs={'class': 'form-control'}),
         }
+        labels = {
+            'name': 'Имя',
+            'surname': 'Фамилия',
+            'avatar': 'Аватар',
+            'about': 'О себе',
+            'phone': 'Телефон',
+            'github_url': 'Ссылка на GitHub',
+        }
 
     def clean_phone(self):
         phone = self.cleaned_data.get('phone')
         if phone:
-            # Приводим к формату +7XXXXXXXXXX
+ 
             if phone.startswith('8'):
                 phone = '+7' + phone[1:]
             
             if not (phone.startswith('+7') and len(phone) == 12 and phone[2:].isdigit()):
                 raise forms.ValidationError("Формат: 8XXXXXXXXXX или +7XXXXXXXXXX")
             
-            # Проверка на уникальность
+            
             if User.objects.filter(phone=phone).exclude(pk=self.instance.pk).exists():
                 raise forms.ValidationError("Этот номер телефона уже используется.")
         return phone

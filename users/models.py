@@ -49,9 +49,13 @@ class User(AbstractBaseUser, PermissionsMixin):
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False)
     
-    # Навыки для Варианта 2
+    
     skills = models.ManyToManyField(Skill, blank=True, related_name='users')
-
+    favorites = models.ManyToManyField(
+    'projects.Project', 
+    blank=True, 
+    related_name='interested_users'
+)
     objects = UserManager()
 
     USERNAME_FIELD = 'email'
@@ -61,43 +65,43 @@ class User(AbstractBaseUser, PermissionsMixin):
         return f'{self.name} {self.surname}'
 
     def save(self, *args, **kwargs):
-        # Генерация аватарки, если её нет
+     
         if not self.avatar:
             self.avatar = self.generate_avatar()
         super().save(*args, **kwargs)
 
     def generate_avatar(self):
-        # Создаем картинку с буквой имени
+        
         size = (200, 200)
-        # Приятные пастельные цвета
+      
         colors = ['#FFB6C1', '#ADD8E6', '#90EE90', '#FFD700', '#DDA0DD', '#F08080']
         bg_color = random.choice(colors)
         
         img = Image.new('RGB', size, color=bg_color)
         draw = ImageDraw.Draw(img)
         
-        # Берем первую букву имени (в верхнем регистре)
+        
         letter = self.name[0].upper() if self.name else 'U'
         
-        # Пытаемся загрузить шрифт, если нет - используем дефолтный
+       
         try:
-            # Для Windows это стандартный шрифт Arial
+            
             font = ImageFont.truetype("arial.ttf", 100)
         except IOError:
             font = ImageFont.load_default()
             
-        # Вычисляем позицию для центрирования (примерно)
+    
         bbox = draw.textbbox((0, 0), letter, font=font)
         text_width = bbox[2] - bbox[0]
         text_height = bbox[3] - bbox[1]
         x = (size[0] - text_width) / 2
-        y = (size[1] - text_height) / 2 - 20 # немного корректируем высоту
+        y = (size[1] - text_height) / 2 - 20 
 
         draw.text((x, y), letter, fill="#333333", font=font)
 
-        # Сохраняем в байты
+       
         buffer = io.BytesIO()
         img.save(buffer, format='PNG')
         
-        # Возвращаем ContentFile для сохранения в ImageField
+        
         return ContentFile(buffer.getvalue(), name=f'{self.email}_avatar.png')

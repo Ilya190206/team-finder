@@ -5,6 +5,17 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/project_list.css' %}">
+<style>
+    /* Стили для сердечка избранного */
+    .favorite-btn svg {
+        stroke: #999;
+        transition: all 0.3s ease;
+    }
+    .favorite-btn.active svg, .favorite-btn.favorited svg {
+        fill: #ff4757;
+        stroke: #ff4757;
+    }
+</style>
 {% endblock %}
 
 {% with page_id="projects-list" %}
@@ -37,9 +48,9 @@
 
     <div class="projects-grid">
         {% for project in page_obj %}
-        {% include 'includes/project-card.html' %}
+            {% include 'includes/project-card.html' %}
         {% empty %}
-        {% include 'includes/empty-project-card.html' with empty_title="Пока нет проектов" empty_message="Создавайте проекты и делитесь ими с другими пользователями!" button_link="/projects/create-project" button_text="+ Создать проект" %}
+            {% include 'includes/empty-project-card.html' with empty_title="Пока нет проектов" empty_message="Создавайте проекты и делитесь ими с другими пользователями!" button_link="/projects/create-project" button_text="+ Создать проект" %}
         {% endfor %}
     </div>
     
@@ -60,7 +71,52 @@
         {% endif %}
     </div>
     {% endif %}
+    
+    <!-- Скрипт для работы сердечка -->
     {% include 'includes/project-fav-toggle.js' %}
+    
+    <!-- Проверка: если скрипт выше не сработает, этот встроенный код сделает то же самое -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            document.body.addEventListener('click', async function(e) {
+                const btn = e.target.closest('.favorite-btn');
+                if (btn) {
+                    e.preventDefault();
+                    const projectId = btn.dataset.projectId;
+                    const res = await fetch(`/projects/${projectId}/toggle-favorite/`, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': getCookie('csrftoken'),
+                            'Content-Type': 'application/json'
+                        }
+                    });
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (data.favorited) {
+                            btn.classList.add('active', 'favorited');
+                        } else {
+                            btn.classList.remove('active', 'favorited');
+                        }
+                    }
+                }
+            });
+
+            function getCookie(name) {
+                let cookieValue = null;
+                if (document.cookie && document.cookie !== "") {
+                    const cookies = document.cookie.split(";");
+                    for (let cookie of cookies) {
+                        cookie = cookie.trim();
+                        if (cookie.startsWith(name + "=")) {
+                            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                            break;
+                        }
+                    }
+                }
+                return cookieValue;
+            }
+        });
+    </script>
 </div>
 
 {% endblock %}

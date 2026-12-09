@@ -15,7 +15,7 @@ class UserTestCase(TestCase):
     def test_user_creation(self):
         """Тест: создание пользователя и генерация аватарки"""
         self.assertEqual(self.user.email, 'testuser@example.com')
-        self.assertTrue(self.user.avatar) # Проверяем, что аватарка сгенерировалась
+        self.assertTrue(self.user.avatar) 
 
     def test_login(self):
         """Тест: авторизация по email и паролю"""

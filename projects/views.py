@@ -187,3 +187,30 @@ def remove_project_skill(request, pk, skill_id):
         
     
     return redirect('projects:project_detail', pk=project.pk)
+
+@login_required
+@require_POST
+def toggle_favorite(request, pk):
+    project = get_object_or_404(Project, pk=pk)
+    
+    
+    if request.user.favorites.filter(pk=project.pk).exists():
+        request.user.favorites.remove(project)
+        favorited = False
+    else:
+        request.user.favorites.add(project)
+        favorited = True
+        
+    return JsonResponse({
+        'status': 'ok', 
+        'favorited': favorited
+    })
+
+@login_required
+def favorite_projects(request):
+  
+    projects = request.user.favorites.all().order_by('-created_at')
+    context = {
+        'projects': projects,
+    }
+    return render(request, 'projects/favorite_projects.html', context)
